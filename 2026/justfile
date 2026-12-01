@@ -1,0 +1,5 @@
+run: main
+    ./.build/debug/main
+
+main:
+    swift build

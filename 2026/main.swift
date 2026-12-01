@@ -1,0 +1,83 @@
+import Foundation
+
+#if canImport(Glibc)
+import Glibc
+#endif
+
+extension Result {
+    var asOption: Success? {
+        if case .success(let value) = self { value } else { nil }
+    }
+}
+
+extension StringProtocol {
+    func leftPad(_ pad: String, _ toCount: Int) -> String {
+        let padLen = Swift.max(0, toCount - unicodeScalars.count)
+        return String(repeating: pad, count: padLen) + self
+    }
+
+    func rightPad(_ pad: String, _ toCount: Int) -> String {
+        let padLen = Swift.max(0, toCount - unicodeScalars.count)
+        return self + String(repeating: pad, count: padLen)
+    }
+}
+
+protocol Day {
+    var number: Int { get }
+    func main() -> [Bool]
+    associatedtype R0: Equatable = Int
+    associatedtype R1: Equatable = R0
+    func part0(lines: [String]) throws -> R0
+    func part1(lines: [String]) throws -> R1
+}
+
+extension Day {
+    var name: String {
+        return "day-" + "\(number)".leftPad("0", 2)
+    }
+
+    func check(_ path: String, _ expected0: R0, _ expected1: R1) -> Bool {
+        let contents: String
+        do {
+            contents = try String(contentsOf: URL(fileURLWithPath: path), encoding: .utf8)
+        } catch {
+            print("error while reading \(path): \(error)")
+            return false
+        }
+        let lines = contents.split(whereSeparator: \.isNewline).map(String.init)
+        let result0 = Result { try part0(lines: lines) }
+        let result1 = Result { try part1(lines: lines) }
+        let good0 = result0.asOption == expected0
+        let good1 = result1.asOption == expected1
+        let goodStr = { $0 ? "\u{2705} good" : "\u{274c} bad " }
+        func describe<T>(_ res: Result<T, any Error>) -> String {
+            switch res {
+            case .success(let value): return "\(value)"
+            case .failure(let error):
+                print(error)
+                return "<ERROR>"
+            }
+        }
+        print(
+            (path + ":").rightPad(" ", 25),
+            describe(result0).leftPad(" ", 20),
+            goodStr(good0),
+            describe(result1).leftPad(" ", 20),
+            goodStr(good1),
+        )
+
+        return good0 && good1
+    }
+}
+
+let days: [any Day] = [
+    Day01(),
+]
+
+let failures = days.compactMap { day in
+    print("=== \(day.name) ===")
+    return day.main().allSatisfy(\.self) ? nil : day.number
+}
+
+print("\(failures.count) days failed: \(failures)")
+exit(failures.isEmpty ? 0 : 1)
