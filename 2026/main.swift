@@ -87,7 +87,13 @@ let days: [any Day] = [
 
 let failures = days.compactMap { day in
     print("=== \(day.name) ===")
-    return day.main().allSatisfy(\.self) ? nil : day.number
+
+    let start = Date()
+    let result = day.main().allSatisfy(\.self) ? nil : day.number
+    let end = Date()
+
+    print("time:", Int((end.timeIntervalSince(start) * 1000).rounded()), "ms")
+    return result
 }
 
 print("\(failures.count) days failed: \(failures)")

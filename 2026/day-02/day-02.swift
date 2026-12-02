@@ -19,16 +19,16 @@ struct Day02: Day {
             acc.update(next) { ($0 ?? 0) + 1 }
         }
 
-        func solve(pos: Character, remaining: [Character], acc: Int) -> Int {
+        func loop(pos: Character, remaining: [Character], acc: Int) -> Int {
             guard let next = remaining.max(by: { dist(pos, $0) < dist(pos, $1) }) else { return acc }
-            return solve(
+            return loop(
                 pos: next,
                 remaining: remaining.filter { $0 != next },
                 acc: acc + dist(pos, next) + (counts.lookup(next)! - 1) * 6
             )
         }
 
-        return solve(pos: "r", remaining: counts.map(\.key), acc: 0)
+        return loop(pos: "r", remaining: counts.map(\.key), acc: 0)
     }
 
     func main() -> [Bool] {
