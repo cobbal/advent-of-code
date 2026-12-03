@@ -4,6 +4,21 @@ import Foundation
 import Glibc
 #endif
 
+let days: [any Day] = [
+    Day01(),
+    Day02(),
+    Day03(),
+    // Day04(),
+    // Day05(),
+    // Day06(),
+    // Day07(),
+    // Day08(),
+    // Day09(),
+    // Day10(),
+    // Day11(),
+    // Day12(),
+]
+
 extension Result {
     var asOption: Success? {
         if case .success(let value) = self { value } else { nil }
@@ -69,21 +84,6 @@ extension Day {
         return good0 && good1
     }
 }
-
-let days: [any Day] = [
-    Day01(),
-    Day02(),
-    // Day03(),
-    // Day04(),
-    // Day05(),
-    // Day06(),
-    // Day07(),
-    // Day08(),
-    // Day09(),
-    // Day10(),
-    // Day11(),
-    // Day12(),
-]
 
 let failures = days.compactMap { day in
     print("=== \(day.name) ===")
