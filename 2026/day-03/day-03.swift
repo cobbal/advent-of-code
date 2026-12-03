@@ -3,18 +3,17 @@ struct Day03: Day {
 
     func part0(lines: [String]) throws -> Int {
         let grid = lines.map { $0.map { $0 == "#" } }
-        let width = grid.count
+        let height = grid.count
+        let width = grid[0].count
         grid.forEach { precondition($0.count == width) }
 
-        return (0..<width-1).sum { y in
+        return (0..<height-1).sum { y in
             (0..<width - 1).sum { x in
                 guard grid[y][x] else { return 0 }
-                return (1..<(width - max(y, x))).sum { dx in
-                    guard grid[y][x + dx],
-                          grid[y + dx][x + dx],
-                          grid[y + dx][x]
-                    else { return 0 }
-                    return 1
+                return (1..<(min(height - y, width - x))).count { dx in
+                    grid[y][x + dx] &&
+                        grid[y + dx][x + dx] &&
+                        grid[y + dx][x]
                 }
             }
         }
@@ -36,13 +35,14 @@ struct Day03: Day {
             }
         )
         return trees.sum { t0 in
-            trees.sum { t1 in
+            trees.count { t1 in
                 let dy = t1.y - t0.y
                 let dx = t1.x - t0.x
-                guard dx > 0, dy >= 0 else { return 0 }
+                // Count each square only once by filtering to a quadrant. Also excludes 0-size squares.
+                guard dx > 0, dy >= 0 else { return false }
                 let t2 = Pos(y: t1.y + dx, x: t1.x - dy)
                 let t3 = Pos(y: t2.y - dy, x: t2.x - dx)
-                return trees.contains(t2) && trees.contains(t3) ? 1 : 0
+                return trees.contains(t2) && trees.contains(t3)
             }
         }
     }
