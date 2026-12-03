@@ -29,7 +29,11 @@ extension FunSet: Sequence {
 }
 
 extension FunSet: ExpressibleByArrayLiteral {
+    init<S: Sequence>(_ sequence: S) where S.Element == Element {
+        self = sequence.reduce(.empty) { $0.insert($1) }
+    }
+
     init(arrayLiteral elements: Element...) {
-        self = elements.reduce(.empty) { $0.insert($1) }
+        self = FunSet(elements)
     }
 }

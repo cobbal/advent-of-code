@@ -1,5 +1,11 @@
-run: main
+release: build-release
+    ./.build/release/main
+
+debug: build-debug
     ./.build/debug/main
 
-main:
-    swift build
+build-release:
+    swift build --configuration release
+
+build-debug:
+    swift build --configuration debug
