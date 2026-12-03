@@ -6,6 +6,7 @@ stdenv.mkDerivation {
   buildInputs = [
     swift
     swiftpm
+    sourcekit-lsp
     just
   ];
 }
