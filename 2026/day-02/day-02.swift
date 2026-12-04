@@ -33,12 +33,12 @@ struct Day02: Day {
 
     func main() -> [Bool] {
         [
-            check("day-02/input-ex0.txt", 16, 25),
-            check("day-02/input-ex1.txt", 16, 32),
-            check("day-02/input-ex2.txt", 21, 33),
-            check("day-02/input-ex3.txt", 37, 55),
-            check("day-02/input-ex4.txt", 23, 103),
-            check("day-02/input-real0.txt", 3529, 5815),
+            check("day-02/input/ex0.txt", 16, 25),
+            check("day-02/input/ex1.txt", 16, 32),
+            check("day-02/input/ex2.txt", 21, 33),
+            check("day-02/input/ex3.txt", 37, 55),
+            check("day-02/input/ex4.txt", 23, 103),
+            check("day-02/input/real0.txt", 3529, 5815),
         ]
     }
 }

@@ -19,8 +19,8 @@ struct Day01: Day {
 
     func main() -> [Bool] {
         [
-            check("day-01/input-ex0.txt", 186276, 193050),
-            check("day-01/input-real0.txt", 164978112, 115458408),
+            check("day-01/input/ex0.txt", 186276, 193050),
+            check("day-01/input/real0.txt", 164978112, 115458408),
         ]
     }
 }
