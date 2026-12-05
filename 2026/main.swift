@@ -85,15 +85,23 @@ extension Day {
     }
 }
 
-let failures = days.compactMap { day in
-    print("=== \(day.name()) ===")
-
+func time<R>(message: String = "time", _ body: () throws -> R) rethrows -> R {
     let start = Date()
-    let result = day.main().allSatisfy(\.self) ? nil : day.number
+    let result = try body()
     let end = Date()
-
-    print("time:", Int((end.timeIntervalSince(start) * 1000).rounded()), "ms")
+    print("\(message): \(Int((end.timeIntervalSince(start) * 1000).rounded()))ms")
+    print()
     return result
+}
+
+let failures = time(message: "total time") {
+    days.compactMap { day in
+        print("=== \(day.name()) ===")
+
+        let start = Date()
+        let result = time { day.main().allSatisfy(\.self) ? nil : day.number }
+        return result
+    }
 }
 
 print("\(failures.count) days failed: \(failures)")

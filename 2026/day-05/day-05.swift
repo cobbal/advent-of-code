@@ -34,7 +34,13 @@ struct Day05: Day {
     }
 
     func pressAll(_ values: Set<Int>, _ buttons: [Button]) -> Set<Int> {
-        Set(values.flatMap { value in buttons.map { button in press(value, button) } })
+        Set(
+            values.flatMap {value in
+                buttons.map {button in
+                    press(value, button)
+                }
+            }.filter { $0 < 10000 }
+        )
     }
 
     func part0(lines: [String]) throws -> Int {
@@ -51,9 +57,7 @@ struct Day05: Day {
 
         func loop(fresh: Set<Int>, old: Set<Int>) -> Set<Int> {
             if fresh.isEmpty { return old }
-            let newPossibilities = pressAll(fresh, buttons)
-                .filter { $0 < 10000 }
-                .subtracting(old)
+            let newPossibilities = pressAll(fresh, buttons).subtracting(old)
             return loop(fresh: newPossibilities, old: old.union(fresh))
         }
         return loop(fresh: [0], old: []).sum(by: \.self)
