@@ -1,5 +1,5 @@
 struct Day03: Day {
-    let number = 3
+    func number() -> Int { 3 }
 
     struct Pos: Hashable {
         let y: Int

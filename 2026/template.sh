@@ -10,7 +10,7 @@ mkdir -p "day-$decDay/input"
 
 cat >"day-${decDay}/day-${decDay}.swift" <<EOF
 struct Day${decDay}: Day {
-    let number = ${iDay}
+    func number() -> Int { ${iDay} }
 
     func part0(lines: [String]) throws -> Int {
         return 0

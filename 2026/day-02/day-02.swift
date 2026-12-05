@@ -1,5 +1,5 @@
 struct Day02: Day {
-    let number = 2
+    func number() -> Int { 2 }
 
     let order = Array("roygbv")
 
@@ -15,7 +15,7 @@ struct Day02: Day {
     }
 
     func part1(lines: [String]) throws -> Int {
-        let counts = lines[0].reduce(FunDict<Character, Int>.empty) { acc, next in
+        let counts = lines[0].reduce(FunDict<Character, Int>.empty()) { acc, next in
             acc.update(next) { ($0 ?? 0) + 1 }
         }
 

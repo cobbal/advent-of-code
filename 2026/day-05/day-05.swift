@@ -1,5 +1,5 @@
 struct Day05: Day {
-    let number = 5
+    func number() -> Int { 5 }
 
     enum Button {
         case digit(Int)

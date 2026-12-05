@@ -1,5 +1,5 @@
 struct Day04: Day {
-    let number = 4
+    func number() -> Int { 3 }
 
     func compatible(_ chars: [Character]) -> Bool {
         Set(chars).subtracting(["?"]).count <= 1

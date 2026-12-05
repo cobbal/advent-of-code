@@ -20,7 +20,7 @@ struct FunDict<Key: Comparable, Value> {
 }
 
 extension FunDict {
-    static var empty: FunDict { .init(tree: .empty) }
+    static func empty() -> FunDict { .init(tree: .empty) }
 
     func lookup(_ key: Key) -> Value? {
         tree.lookup(key)
@@ -42,12 +42,12 @@ extension FunDict.Tree {
         }
     }
 
-    var blackened: FunDict.Tree {
+    func blackened() -> FunDict.Tree {
         guard case let .node(.red, left, kv, right) = self else { return self }
         return .node(.blk, left, kv, right)
     }
 
-    var color: FunDict.Color {
+    func color() -> FunDict.Color {
         switch self {
         case .empty: return .blk
         case let .node(color, _, _, _): return color
@@ -83,7 +83,7 @@ extension FunDict {
             }
         }
         let tree = upd(self.tree)
-        return FunDict(tree: tree.blackened)
+        return FunDict(tree: tree.blackened())
     }
 
     func set(_ key: Key, _ value: Value) -> FunDict {
@@ -128,14 +128,14 @@ extension FunDict.Tree {
 }
 
 extension FunDict.ExtTree {
-    var isDoubleBlack: Bool {
+    func isDoubleBlack() -> Bool {
         switch self {
         case .doubleBlackLeaf, .node(.doubleBlack, _, _, _): return true
         default: return false
         }
     }
 
-    var unDoubleBlack: FunDict.Tree {
+    func unDoubleBlack() -> FunDict.Tree {
         switch self {
         case .doubleBlackLeaf: return .empty
         case let .node(.doubleBlack, left, kv, right): return .node(.blk, left, kv, right)
@@ -146,7 +146,7 @@ extension FunDict.ExtTree {
 
 extension FunDict {
     func pop(key: Key) -> (FunDict, Element)? {
-        tree.redden.del(key).map { (FunDict(tree: $0.0.asTree!), $0.1) }
+        tree.redden().del(key).map { (FunDict(tree: $0.0.asTree()!), $0.1) }
     }
 
     func delete(key: Key) -> FunDict {
@@ -175,20 +175,20 @@ extension FunDict {
         _ right: ExtTree
     ) -> ExtTree {
         switch (color, left, kv, right) {
-        case let (.red, axb, y, .node(.blk, c, z, d)) where axb.isDoubleBlack:
-            return extBalance(.blk, .node(.red, axb.unDoubleBlack, y, c), z, d)
-        case let (.red, .node(.blk, a, x, b), y, czd) where czd.isDoubleBlack:
-            return extBalance(.blk, a, x, .node(.red, b, y, czd.unDoubleBlack))
-        case let (.blk, axb, y, .node(.blk, c, z, d)) where axb.isDoubleBlack:
-            return extBalance(.doubleBlack, .node(.red, axb.unDoubleBlack, y, c), z, d)
-        case let (.blk, .node(.blk, a, x, b), y, czd) where czd.isDoubleBlack:
-            return extBalance(.doubleBlack, a, x, .node(.red, b, y, czd.unDoubleBlack))
-        case let (.blk, awb, x, .node(.red, .node(.blk, c, y, d), z, e)) where awb.isDoubleBlack:
-            return .node(.blk, balance(.blk, .node(.red, awb.unDoubleBlack, x, c), y, d), z, e)
-        case let (.blk, .node(.red, a, w, .node(.blk, b, x, c)), y, dze) where dze.isDoubleBlack:
-            return .node(.blk, a, w, balance(.blk, b, x, .node(.red, c, y, dze.unDoubleBlack)))
+        case let (.red, axb, y, .node(.blk, c, z, d)) where axb.isDoubleBlack():
+            return extBalance(.blk, .node(.red, axb.unDoubleBlack(), y, c), z, d)
+        case let (.red, .node(.blk, a, x, b), y, czd) where czd.isDoubleBlack():
+            return extBalance(.blk, a, x, .node(.red, b, y, czd.unDoubleBlack()))
+        case let (.blk, axb, y, .node(.blk, c, z, d)) where axb.isDoubleBlack():
+            return extBalance(.doubleBlack, .node(.red, axb.unDoubleBlack(), y, c), z, d)
+        case let (.blk, .node(.blk, a, x, b), y, czd) where czd.isDoubleBlack():
+            return extBalance(.doubleBlack, a, x, .node(.red, b, y, czd.unDoubleBlack()))
+        case let (.blk, awb, x, .node(.red, .node(.blk, c, y, d), z, e)) where awb.isDoubleBlack():
+            return .node(.blk, balance(.blk, .node(.red, awb.unDoubleBlack(), x, c), y, d), z, e)
+        case let (.blk, .node(.red, a, w, .node(.blk, b, x, c)), y, dze) where dze.isDoubleBlack():
+            return .node(.blk, a, w, balance(.blk, b, x, .node(.red, c, y, dze.unDoubleBlack())))
         default:
-            return .node(.init(color), left.asTree!, kv, right.asTree!)
+            return .node(.init(color), left.asTree()!, kv, right.asTree()!)
         }
     }
 }
@@ -210,7 +210,7 @@ extension FunDict.ExtTree {
         }
     }
 
-    var asTree: FunDict.Tree? {
+    func asTree() -> FunDict.Tree? {
         switch self {
         case .blackLeaf: return .empty
         case let .node(.red, left, kv, right): return .node(.red, left, kv, right)
@@ -246,9 +246,9 @@ extension FunDict.Tree {
         }
     }
 
-    var redden: FunDict.Tree {
+    func redden() -> FunDict.Tree {
         switch self {
-        case let .node(.blk, a, kv, b) where a.color == .blk && b.color == .blk:
+        case let .node(.blk, a, kv, b) where a.color() == .blk && b.color() == .blk:
             return .node(.red, a, kv, b)
         default:
             return self

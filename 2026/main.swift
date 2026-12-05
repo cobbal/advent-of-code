@@ -20,7 +20,7 @@ let days: [any Day] = [
 ]
 
 extension Result {
-    var asOption: Success? {
+    func asOption() -> Success? {
         if case .success(let value) = self { value } else { nil }
     }
 }
@@ -38,7 +38,7 @@ extension StringProtocol {
 }
 
 protocol Day {
-    var number: Int { get }
+    func number() -> Int
     func main() -> [Bool]
     associatedtype R0: Equatable = Int
     associatedtype R1: Equatable = R0
@@ -47,8 +47,8 @@ protocol Day {
 }
 
 extension Day {
-    var name: String {
-        return "day-" + "\(number)".leftPad("0", 2)
+    func name() -> String {
+        return "day-" + "\(number())".leftPad("0", 2)
     }
 
     func check(_ path: String, _ expected0: R0, _ expected1: R1) -> Bool {
@@ -62,8 +62,8 @@ extension Day {
         let lines = contents.split(whereSeparator: \.isNewline).map(String.init)
         let result0 = Result { try part0(lines: lines) }
         let result1 = Result { try part1(lines: lines) }
-        let good0 = result0.asOption == expected0
-        let good1 = result1.asOption == expected1
+        let good0 = result0.asOption() == expected0
+        let good1 = result1.asOption() == expected1
         let goodStr = { $0 ? "\u{2705} good" : "\u{274c} bad " }
         func describe<T>(_ res: Result<T, any Error>) -> String {
             switch res {
@@ -86,7 +86,7 @@ extension Day {
 }
 
 let failures = days.compactMap { day in
-    print("=== \(day.name) ===")
+    print("=== \(day.name()) ===")
 
     let start = Date()
     let result = day.main().allSatisfy(\.self) ? nil : day.number

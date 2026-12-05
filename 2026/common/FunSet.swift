@@ -3,7 +3,7 @@ struct FunSet<Element: Comparable> {
 }
 
 extension FunSet {
-    static var empty: FunSet { FunSet(dict: .empty) }
+    static func empty() -> FunSet { FunSet(dict: .empty()) }
 
     func contains(_ element: Element) -> Bool {
         dict.lookup(element) != nil
@@ -30,7 +30,7 @@ extension FunSet: Sequence {
 
 extension FunSet: ExpressibleByArrayLiteral {
     init<S: Sequence>(_ sequence: S) where S.Element == Element {
-        self = sequence.reduce(.empty) { $0.insert($1) }
+        self = sequence.reduce(.empty()) { $0.insert($1) }
     }
 
     init(arrayLiteral elements: Element...) {
