@@ -10,7 +10,7 @@ let days: [any Day] = [
     Day03(),
     Day04(),
     Day05(),
-    // Day06(),
+    Day06(),
     // Day07(),
     // Day08(),
     // Day09(),
@@ -97,9 +97,7 @@ func time<R>(message: String = "time", _ body: () throws -> R) rethrows -> R {
 let failures = time(message: "total time") {
     days.compactMap { day in
         print("=== \(day.name()) ===")
-
-        let start = Date()
-        let result = time { day.main().allSatisfy(\.self) ? nil : day.number }
+        let result = time { day.main().allSatisfy(\.self) ? nil : day.number() }
         return result
     }
 }
