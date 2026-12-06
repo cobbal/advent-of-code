@@ -9,12 +9,12 @@ struct Day02: Day {
         return ((o1 - o0) + 5) % 6 + 1
     }
 
-    func part0(lines: [String]) throws -> Int {
+    func part0(lines: [String], extra: Void) throws -> Int {
         let distances = zip("r" + lines[0], lines[0]).map { dist($0.0, $0.1) }
         return distances.reduce(0, +)
     }
 
-    func part1(lines: [String]) throws -> Int {
+    func part1(lines: [String], extra: Void) throws -> Int {
         let counts = lines[0].reduce(FunDict<Character, Int>.empty()) { acc, next in
             acc.update(next) { ($0 ?? 0) + 1 }
         }

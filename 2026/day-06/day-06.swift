@@ -64,20 +64,14 @@ struct Day06: Day {
         return Graph(edges: [from: Set(tos)])
     }
 
-    func part0(lines: [String]) throws -> Int {
+    func part0(lines: [String], extra: PartExtra) throws -> Int {
         let graph = lines.reduce(Graph(edges: [:])) { $0.union(parseLine($1)) }.undirected()
         let corners = graph.edges.filter { $0.value.count == 2 }.map(\.key)
         let distances = graph.dfs(from: Set(corners))
         return distances.max { $0.value < $1.value }!.key
     }
 
-    func part1(lines: [String]) throws -> String {
-        let isReal = lines.count > 7
-        let c1 = isReal ? Vec2(x: 47, y: 30) : Vec2(x: 11, y: 20)
-        let c2 = isReal ? Vec2(x: 29, y: 59) : Vec2(x: 10, y: 22)
-        let c3 = isReal ? Vec2(x: 56, y: 35) : Vec2(x: 12, y: 20)
-        let target = isReal ? 2026 : 7
-
+    func part1(lines: [String], extra: PartExtra) throws -> String {
         let graph = lines.reduce(Graph(edges: [:])) { $0.union(parseLine($1)) }.undirected()
         let corners = graph.edges.filter { $0.value.count == 2 }.map(\.key).sorted()
 
@@ -95,7 +89,7 @@ struct Day06: Day {
         let g1 = gridCoords(1)
         let g2 = gridCoords(2)
         let g3 = gridCoords(3)
-        let gTarget = gridCoords(target)
+        let gTarget = gridCoords(extra.target)
 
         func rot(_ p: Vec2) -> Vec2 {
             let v = p - g1
@@ -110,25 +104,39 @@ struct Day06: Day {
 
         func checkRots(i: Int, g2: Vec2, g3: Vec2, gTarget: Vec2) -> Vec2? {
             guard i < 4 else { return nil }
-            let computed2 = g2 + (c1 - g1)
-            let computed3 = g3 + (c1 - g1)
-            if computed2 == c2 && computed3 == c3 {
-                return gTarget + (c1 - g1)
+            let computed2 = g2 + (extra.c1 - g1)
+            let computed3 = g3 + (extra.c1 - g1)
+            if computed2 == extra.c2 && computed3 == extra.c3 {
+                return gTarget + (extra.c1 - g1)
             }
             return checkRots(i: i + 1, g2: rot(g2), g3: rot(g3), gTarget: rot(gTarget))
         }
+
         let result =
             checkRots(i: 0, g2: g2, g3: g3, gTarget: gTarget) ??
             checkRots(i: 0, g2: flip(g2), g3: flip(g3), gTarget: flip(gTarget))
 
         return "\(result!.x),\(result!.y)"
-        return ""
     }
+
+    typealias PartExtra = (c1: Vec2, c2: Vec2, c3: Vec2, target: Int)
+    let exampleExtra = (
+        c1: Vec2(x: 11, y: 20),
+        c2: Vec2(x: 10, y: 22),
+        c3: Vec2(x: 12, y: 20),
+        target: 7,
+    )
+    let realExtra = (
+        c1: Vec2(x: 47, y: 30),
+        c2: Vec2(x: 29, y: 59),
+        c3: Vec2(x: 56, y: 35),
+        target: 2026
+    )
 
     func main() -> [Bool] {
         [
-            check("day-06/input/ex0.txt", 6, "12,22"),
-            check("day-06/input/real0.txt", 1655, "42,57"),
+            check("day-06/input/ex0.txt", extra: exampleExtra, 6, "12,22"),
+            check("day-06/input/real0.txt", extra: realExtra, 1655, "42,57"),
         ]
     }
 }

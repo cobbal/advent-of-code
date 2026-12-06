@@ -43,7 +43,7 @@ struct Day05: Day {
         )
     }
 
-    func part0(lines: [String]) throws -> Int {
+    func part0(lines: [String], extra: Void) throws -> Int {
         let buttons = lines[0].split(separator: " ").map { parseButton(Array($0)) }
 
         let values = (0..<3).reduce(Set([0])) { values, _ in
@@ -52,7 +52,7 @@ struct Day05: Day {
         return values.sum(by: \.self)
     }
 
-    func part1(lines: [String]) throws -> Int {
+    func part1(lines: [String], extra: Void) throws -> Int {
         let buttons = lines[0].split(separator: " ").map { parseButton(Array($0)) }
 
         func loop(fresh: Set<Int>, old: Set<Int>) -> Set<Int> {

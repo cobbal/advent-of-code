@@ -16,11 +16,11 @@ struct Day04: Day {
         } ?? line.count
     }
 
-    func part0(lines: [String]) throws -> Int {
+    func part0(lines: [String], extra: Void) throws -> Int {
         lines.sum(by: check(line:))
     }
 
-    func part1(lines: [String]) throws -> Int {
+    func part1(lines: [String], extra: Void) throws -> Int {
         check(line: lines.joined())
     }
 

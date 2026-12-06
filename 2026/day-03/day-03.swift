@@ -28,11 +28,11 @@ struct Day03: Day {
         }
     }
 
-    func part0(lines: [String]) throws -> Int {
+    func part0(lines: [String], extra: Void) throws -> Int {
         common(lines, dyRange: 0...0)
     }
 
-    func part1(lines: [String]) throws -> Int {
+    func part1(lines: [String], extra: Void) throws -> Int {
         common(lines, dyRange: 0...)
     }
 

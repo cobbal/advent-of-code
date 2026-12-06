@@ -12,11 +12,11 @@ cat >"day-${decDay}/day-${decDay}.swift" <<EOF
 struct Day${decDay}: Day {
     func number() -> Int { ${iDay} }
 
-    func part0(lines: [String]) throws -> Int {
+    func part0(lines: [String], extra: Void) throws -> Int {
         return 0
     }
 
-    func part1(lines: [String]) throws -> Int {
+    func part1(lines: [String], extra: Void) throws -> Int {
         return 0
     }
 
