@@ -19,3 +19,21 @@ func transpose<E>(_ arr: [[E]], fill: @autoclosure () -> E) -> [[E]] {
         }
     }
 }
+
+extension Array {
+    consuming func swappedAt(
+        _ i: Self.Index,
+        _ j: Self.Index
+    ) -> Self {
+        if i == j { return self }
+        let elemI = self[i]
+        let elemJ = self[j]
+        return enumerated().map {
+            $0.offset == i ? elemJ : $0.offset == j ? elemI : $0.element
+        }
+    }
+
+    consuming func updating(_ index: Index, to element: Element) -> Self {
+        enumerated().map { $0.offset == index ? element : $0.element }
+    }
+}

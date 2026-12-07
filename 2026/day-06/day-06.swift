@@ -1,16 +1,5 @@
 import Glibc
 
-struct Vec2: Hashable {
-    let x: Int
-    let y: Int
-    static func + (lhs: Vec2, rhs: Vec2) -> Vec2 {
-        Vec2(x: lhs.x + rhs.x, y: lhs.y + rhs.y)
-    }
-    static func - (lhs: Vec2, rhs: Vec2) -> Vec2 {
-        Vec2(x: lhs.x - rhs.x, y: lhs.y - rhs.y)
-    }
-}
-
 struct Day06: Day {
     func number() -> Int { 6 }
 
