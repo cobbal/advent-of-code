@@ -34,36 +34,31 @@ struct Day07: Day {
         }
     }
 
-    func makeRow(clue: Clue, axis: KeyPath<Vec2, Int>, names: [String]) -> [Double] {
-        func vecGet(_ vec: Vec2) -> Double {
-            Double(vec[keyPath: axis])
-        }
-
+    func makeRow(clue: Clue, names: [String]) -> [Double] {
         switch clue {
         case let .at(loc, vec):
             // loc = vec
             // loc - vec = 0
-            return names.map { $0 == loc ? 1 : 0 } + [-vecGet(vec)]
+            return names.map { $0 == loc ? 1 : 0 } + [-Double(vec.x), -Double(vec.y)]
         case let .rel(loc0, vec, loc1):
             precondition(loc0 != loc1)
             // loc0 = loc1 + vec
             // loc0 - loc1 - vec = 0
-            return names.map { $0 == loc0 ? 1 : ($0 == loc1 ? -1 : 0) } + [-vecGet(vec)]
+            return names.map { $0 == loc0 ? 1 : ($0 == loc1 ? -1 : 0) } + [-Double(vec.x), -Double(vec.y)]
         case let .between(mid, left, right):
             // mid = (left + right) / 2
             // mid - left / 2 - right / 2 = 0
             precondition(mid != left && left != right && right != mid)
-            return names.map { $0 == mid ? 1 : ($0 == left || $0 == right ? -0.5 : 0) } + [0]
+            return names.map { $0 == mid ? 1 : ($0 == left || $0 == right ? -0.5 : 0) } + [0, 0]
         }
     }
 
     // https://en.wikipedia.org/wiki/Gaussian_elimination#Pseudocode
-    func rref(matrix: [[Double]]) -> [[Double]] {
+    func rref(matrix: [[Double]], maxColPivot: Int) -> [[Double]] {
         let m = matrix.count
-        let n = matrix[0].count
         // print("\(m)x\(n) matrix rref")
         func loop(row: Int, col: Int, matrix: consuming [[Double]]) -> [[Double]] {
-            guard row < m && col < n else { return matrix }
+            guard row < m && col < maxColPivot else { return matrix }
             // find the pivot in column col
             let bestPivot = ((row + 1)..<m).reduce((row: row, abs: matrix[row][col])) { bestPivot, i in
                 abs(matrix[i][col]) > bestPivot.abs ? (i, abs(matrix[i][col])) : bestPivot
@@ -89,13 +84,14 @@ struct Day07: Day {
 
     func backSubst(_ matrix: [[Double]]) -> [Double] {
         let initialResult = Array(repeating: Double.nan, count: matrix[0].count - 1)
-        return matrix.reversed().reduce(initialResult) { result, row in
+        let res = matrix.reversed().reduce(initialResult) { result, row in
             let entries = row.dropLast().enumerated().filter { $0.element != 0 }
             let constant = row.last!
             guard let (target, targetCoeff) = entries.first else { return result }
             let value = -entries.dropFirst().map { $0.element * result[$0.offset] }.reduce(constant, +) / targetCoeff
             return result.updating(target, to: value)
         }
+        return res
     }
 
     func filter(clues: [Clue], target: String) -> [Clue] {
@@ -123,13 +119,14 @@ struct Day07: Day {
 
         guard let targetIndex = names.firstIndex(of: target) else { return "<not found>" }
 
-        let xMatrix = clues.map { makeRow(clue: $0, axis: \.x, names: names) }
-        let xReduced = rref(matrix: xMatrix)
-        let x = backSubst(xReduced)[targetIndex]
-
-        let yMatrix = clues.map { makeRow(clue: $0, axis: \.y, names: names) }
-        let yReduced = rref(matrix: yMatrix)
-        let y = backSubst(yReduced)[targetIndex]
+        // All the coefficients between the x system and the y system are the same, just different constants
+        // Put them together into 1 matrix to row-reduce. Then separate them back out to back substitute.
+        let matrix = clues.map { makeRow(clue: $0, names: names) }
+        let reduced = rref(matrix: matrix, maxColPivot: matrix[0].count - 2)
+        let xMatrix = reduced.map { Array($0.dropLast()) } // drop y constant column
+        let yMatrix = reduced.map { Array($0.dropLast(2)) + [$0.last!] } // drop x constant column
+        let x = backSubst(xMatrix)[targetIndex]
+        let y = backSubst(yMatrix)[targetIndex]
 
         return "\(Int(x.rounded())),\(Int(y.rounded()))"
     }
