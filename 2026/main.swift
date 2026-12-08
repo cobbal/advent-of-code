@@ -12,7 +12,7 @@ let days: [any Day] = [
     Day05(),
     Day06(),
     Day07(),
-    // Day08(),
+    Day08(),
     // Day09(),
     // Day10(),
     // Day11(),
