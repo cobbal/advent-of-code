@@ -20,7 +20,7 @@ let package = Package(
                 "day-06/input",
                 "day-07/input",
                 "day-08/input",
-                // "day-09/input",
+                "day-09/input",
                 // "day-10/input",
                 // "day-11/input",
                 // "day-12/input",
