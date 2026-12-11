@@ -9,3 +9,6 @@ build-release:
 
 build-debug:
     swift build --configuration debug
+
+profile: build-release
+    perf record ./.build/release/main

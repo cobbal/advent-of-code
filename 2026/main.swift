@@ -31,8 +31,7 @@ extension StringProtocol {
         return String(repeating: pad, count: padLen) + self
     }
 
-    func rightPad(_ pad: String, _ toCount: Int) -> String {
-        let padLen = Swift.max(0, toCount - unicodeScalars.count)
+    func rightPad(_ pad: String, _ toCount: Int) -> String {let padLen = Swift.max(0, toCount - unicodeScalars.count)
         return self + String(repeating: pad, count: padLen)
     }
 }

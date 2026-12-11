@@ -8,5 +8,6 @@ stdenv.mkDerivation {
     swiftpm
     sourcekit-lsp
     just
+    perf
   ];
 }
