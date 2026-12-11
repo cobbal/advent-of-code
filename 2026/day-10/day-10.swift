@@ -44,9 +44,25 @@ struct Day10: Day {
             return DFA(transitions: newTransitions, accepting: newAccepting)
         }
 
-        func minimized() -> DFA {
-            // TODO: https://en.wikipedia.org/wiki/DFA_minimization
-            return self
+        func pruned() -> DFA {
+            var reachable: Set<Int> = []
+            var stack = [0]
+            while let state = stack.popLast() {
+                if reachable.contains(state) { continue }
+                reachable.insert(state)
+                stack.append(contentsOf: transitions[state].values)
+            }
+            print("pruned \(transitions.count) -> \(reachable.count)")
+            guard reachable.count < transitions.count else { return self }
+            let stateMap = reachable.sorted()
+            let revStateMap = Dictionary(
+                uniqueKeysWithValues: stateMap.enumerated().map { ($0.element, $0.offset) }
+            )
+            let newTransisions = stateMap.map { oldStateFrom in
+                transitions[oldStateFrom].mapValues { oldStateTo in revStateMap[oldStateTo]! }
+            }
+            let newAccepting = Set(accepting.compactMap { oldState in revStateMap[oldState] })
+            return DFA(transitions: newTransisions, accepting: newAccepting)
         }
 
         func minLengthMatch() -> [Alphabet] {
@@ -166,19 +182,18 @@ struct Day10: Day {
     }
 
     func part1(lines: [String], extra: Void) throws -> Int {
-        return 0
-        // func solve(region: [String]) -> Int {
-        //     let grid = Grid(region.map { Array($0.utf8) })
+        func solve(region: [String]) -> Int {
+            let grid = Grid(region.map { Array($0.utf8) })
 
-        //     let dfas = grid.indices().filter { grid[$0] == robot }.map { start in
-        //         grid.dfa(start: start)
-        //     }
-        //     let combinedDFA = dfas.dropFirst().reduce(dfas.first!) { lhs, rhs in
-        //         lhs.intesecting(rhs).minimized()
-        //     }
-        //     return combinedDFA.minLengthMatch().count
-        // }
-        // return lines.split(separator: "").map { solve(region: Array($0)) }.reduce(1, *)
+            let dfas = grid.indices().filter { grid[$0] == robot }.map { start in
+                grid.dfa(start: start)
+            }
+            let combinedDFA = dfas.dropFirst().reduce(dfas.first!) { lhs, rhs in
+                lhs.intesecting(rhs).pruned()
+            }
+            return combinedDFA.minLengthMatch().count
+        }
+        return lines.split(separator: "").map { solve(region: Array($0)) }.reduce(1, *)
     }
 
     func main() -> [Bool] {
