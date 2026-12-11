@@ -13,8 +13,8 @@ let days: [any Day] = [
     // Day06(),
     // Day07(),
     // Day08(),
-    Day09(),
-    // Day10(),
+    // Day09(),
+    Day10(),
     // Day11(),
     // Day12(),
 ]
@@ -61,7 +61,10 @@ extension Day {
             print("error while reading \(path): \(error)")
             return false
         }
-        let lines = contents.split(whereSeparator: \.isNewline).map(String.init)
+        let lines = contents
+            .trimmingCharacters(in: .newlines)
+            .split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+            .map(String.init)
         let result0 = Result { try part0(lines: lines, extra: extra) }
         let result1 = Result { try part1(lines: lines, extra: extra) }
         let good0 = result0.asOption() == expected0

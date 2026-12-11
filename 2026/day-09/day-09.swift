@@ -121,9 +121,6 @@ struct Day09: Day {
                 guard contains(pos) else { return .obstruction }
                 return grid[pos.y][pos.x]
             }
-            // _modify {
-            //     yield &grid[pos.y][pos.x]
-            // }
         }
 
         func indices() -> some Sequence<Vec2> {
