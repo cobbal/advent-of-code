@@ -139,7 +139,7 @@ extension FunDict.ExtTree {
         switch self {
         case .doubleBlackLeaf: return .empty
         case let .node(.doubleBlack, left, kv, right): return .node(.blk, left, kv, right)
-        default: fatalError("invariant violation")
+        default: fatalError("FunDict: internal inconsistency")
         }
     }
 }

@@ -14,9 +14,3 @@ struct Vec2: Hashable {
         return Vec2(x: 0, y: 0)
     }
 }
-
-extension Vec2: CustomStringConvertible {
-    var description: String {
-        "\(x),\(y)"
-    }
-}

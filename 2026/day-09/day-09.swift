@@ -1,63 +1,58 @@
+private let n: Int8 = 0b00001
+private let e: Int8 = 0b00010
+private let s: Int8 = 0b00100
+private let w: Int8 = 0b01000
+
 struct Day09: Day {
     func number() -> Int { 9 }
 
-    enum Dir: CustomStringConvertible, Comparable, CaseIterable {
-        case north, east, south, west
-
-        func delta() -> Vec2 {
-            switch self {
-            case .north: Vec2(x: 0, y: -1)
-            case .east: Vec2(x: 1, y: 0)
-            case .south: Vec2(x: 0, y: 1)
-            case .west: Vec2(x: -1, y: 0)
-            }
-        }
-
-        func opposite() -> Dir {
-            switch self {
-            case .north: .south
-            case .east: .west
-            case .south: .north
-            case .west: .east
-            }
-        }
-
-        var description: String {
-            switch self {
-            case .north: "N"
-            case .east: "E"
-            case .south: "S"
-            case .west: "W"
-            }
+    static func delta(dir: Int8) -> Vec2 {
+        switch dir {
+        case n: Vec2(x: 0, y: -1)
+        case e: Vec2(x: 1, y: 0)
+        case s: Vec2(x: 0, y: 1)
+        case w: Vec2(x: -1, y: 0)
+        default: fatalError("bad dir")
         }
     }
 
-    enum Cell: Character, CustomStringConvertible {
-        case ns = "|"
-        case ew = "-"
-        case se = "F"
-        case sw = "7"
-        case ne = "L"
-        case nw = "J"
-        case unknown = "."
-        case obstruction = "#"
+    static func opposite(dir: Int8) -> Int8 {
+        switch dir {
+        case n: s
+        case e: w
+        case s: n
+        case w: e
+        default: fatalError("bad dir")
+        }
+    }
 
-        var description: String { String(rawValue) }
+    struct Cell: OptionSet {
+        let rawValue: Int8
 
-        func dirs() -> [Dir] {
-            switch self {
-            case .ns: [.north, .south]
-            case .ew: [.east, .west]
-            case .se: [.south, .east]
-            case .sw: [.south, .west]
-            case .ne: [.north, .east]
-            case .nw: [.north, .west]
-            case .unknown: Dir.allCases
-            case .obstruction: []
+        static let ns = Cell(rawValue: n | s)
+        static let ew = Cell(rawValue: e | w)
+        static let se = Cell(rawValue: s | e)
+        static let sw = Cell(rawValue: s | w)
+        static let ne = Cell(rawValue: n | e)
+        static let nw = Cell(rawValue: n | w)
+        static let unknown: Cell = []
+        static let obstruction = Cell(rawValue: 0b10000)
+
+        static func parse(_ char: Character) -> Cell {
+            switch char {
+            case "|": .ns
+            case "-": .ew
+            case "F": .se
+            case "7": .sw
+            case "L": .ne
+            case "J": .nw
+            case ".": .unknown
+            case "#": .obstruction
+            default: fatalError("can't parse \(char)")
             }
         }
 
-        var pretty: Character {
+        func pretty() -> Character {
             switch self {
             case .ns: "┃"
             case .ew: "━"
@@ -66,26 +61,20 @@ struct Day09: Day {
             case .ne: "┗"
             case .nw: "┛"
             case .unknown: "⋅"
-            case .obstruction: " "
+            case .obstruction: "#"
+
+            case .init(rawValue: n): "╵"
+            case .init(rawValue: e): "╶"
+            case .init(rawValue: s): "╷"
+            case .init(rawValue: w): "╴"
+            default: "!" // fatalError("bad cell \(self)")
             }
         }
 
-
-        enum ConnectionPref: Comparable {
-            case forbidden, possible, mandated
-        }
-
-        func connectionPref(to dir: Dir) -> ConnectionPref {
-            switch (self, dir) {
-            case (.unknown, _): .possible
-            case (.ns, .north), (.ns, .south): .mandated
-            case (.ew, .east), (.ew, .west): .mandated
-            case (.se, .south), (.se, .east): .mandated
-            case (.sw, .south), (.sw, .west): .mandated
-            case (.ne, .north), (.ne, .east): .mandated
-            case (.nw, .north), (.nw, .west): .mandated
-            default: .forbidden
-            }
+        func isConnectable(from: Int8?) -> Bool {
+            if self == .obstruction { return false }
+            if let from = from, contains(Cell(rawValue: from)) { return true }
+            return rawValue.nonzeroBitCount < 2
         }
 
         func cost() -> Int {
@@ -96,29 +85,19 @@ struct Day09: Day {
             case .sw: 7
             case .ne: 11
             case .nw: 13
-            case .unknown: 0
-            case .obstruction: 0
+            default: 0
             }
         }
 
-        init(_ dir0: Dir, _ dir1: Dir) {
-            guard dir0 < dir1 else {
-                self = .init(dir1, dir0)
-                return
-            }
-            switch (dir0, dir1) {
-            case (.north, .east): self = .ne
-            case (.north, .south): self = .ns
-            case (.north, .west): self = .nw
-            case (.east, .south): self = .se
-            case (.east, .west): self = .ew
-            case (.south, .west): self = .sw
-            default: fatalError("bad directions: \(dir0), \(dir1)")
+        func isLoneDir() -> Bool {
+            switch rawValue {
+            case n, e, s, w: true
+            default: false
             }
         }
     }
 
-    struct Grid: Equatable, CustomStringConvertible {
+    struct Grid: Equatable {
         let height: Int
         let width: Int
         let grid: [[Cell]]
@@ -129,8 +108,8 @@ struct Day09: Day {
             self.grid = grid
         }
 
-        var description: String {
-            grid.map { String($0.map(\.pretty)) }.joined(separator: "\n") + "\n"
+        func pretty() -> String {
+            grid.map { String($0.map { $0.pretty() }) }.joined(separator: "\n") + "\n"
         }
 
         func contains(_ pos: Vec2) -> Bool {
@@ -138,33 +117,69 @@ struct Day09: Day {
         }
 
         subscript(_ pos: Vec2) -> Cell {
-            guard contains(pos) else { return .obstruction }
-            return grid[pos.y][pos.x]
+            get {
+                guard contains(pos) else { return .obstruction }
+                return grid[pos.y][pos.x]
+            }
+            // _modify {
+            //     yield &grid[pos.y][pos.x]
+            // }
+        }
+
+        func indices() -> some Sequence<Vec2> {
+            (0..<height).lazy.flatMap { y in
+                (0..<width).lazy.map { x in
+                    Vec2(x: x, y: y)
+                }
+            }
         }
 
         func infer() -> Grid {
-            Grid(
-                (0..<height).map { y in
-                    (0..<width).map { x in
-                        let pos = Vec2(x: x, y: y)
-                        let content = self[pos]
-                        guard content == .unknown else { return content }
-                        let mandated = Dir.allCases.filter { dir in
-                            self[pos + dir.delta()].connectionPref(to: dir.opposite()) == .mandated
+            func phase0(_ grid: Grid) -> Grid {
+                Grid(
+                    (0..<grid.height).map { y in
+                        (0..<grid.width).map { x -> Cell in
+                            let pos = Vec2(x: x, y: y)
+                            let content = grid[pos]
+                            guard content.isConnectable(from: nil) else { return content }
+                            return [n, e, s, w].reduce(content) { content, dir in
+                                let neighbor = grid[pos + delta(dir: dir)]
+                                if neighbor.contains(Cell(rawValue: opposite(dir: dir))) {
+                                    return content.union(Cell(rawValue: dir))
+                                } else {
+                                    return content
+                                }
+                            }
                         }
-                        if mandated.count == 2 {
-                            return Cell(mandated[0], mandated[1])
-                        }
-                        let possible = Dir.allCases.filter { dir in
-                            self[pos + dir.delta()].connectionPref(to: dir.opposite()) >= .possible
-                        }
-                        if possible.count == 2 {
-                            return Cell(possible[0], possible[1])
-                        }
-                        return .unknown
                     }
-                }
-            )
+                )
+            }
+
+            func phase1(_ grid: Grid) -> Grid {
+                Grid(
+                    (0..<grid.height).map { y in
+                        (0..<grid.width).map { x -> Cell in
+                            let pos = Vec2(x: x, y: y)
+                            let content = grid[pos]
+                            guard content.isConnectable(from: nil) else { return content }
+                            let openNeighbors = [n, e, s, w].reduce(Cell.unknown) { openNeighbors, dir in
+                                let neighbor = grid[pos + delta(dir: dir)]
+                                if neighbor.isConnectable(from: opposite(dir: dir)) {
+                                    return openNeighbors.union(Cell(rawValue: dir))
+                                } else {
+                                    return openNeighbors
+                                }
+                            }
+                            if openNeighbors.rawValue.nonzeroBitCount == 2 {
+                                return openNeighbors
+                            }
+                            return content
+                        }
+                    }
+                )
+            }
+
+            return phase1(phase0(self))
         }
 
         func multiInfer() -> Grid {
@@ -174,141 +189,128 @@ struct Day09: Day {
         }
 
         func cost() -> Int {
-            (0..<height).sum { y in
-                (0..<width).sum { x in
-                    let base = self[Vec2(x: x, y: y)].cost()
-                    let posFactor = y + 1000 * x + 1
-                    return base * posFactor
-                }
+            indices().sum { pos in
+                let base = self[pos].cost()
+                let posFactor = pos.y + 1000 * pos.x + 1
+                return base * posFactor
             }
         }
 
-        func findHamiltonCycle(start: Vec2) -> [Dir]? {
-            let targetVisitCount = grid.sum { $0.count { $0 != .obstruction } }
-
-            var bestVisited = 0
-            defer { print(bestVisited) }
-
-            func loop(pos: Vec2, visited: Set<Vec2>) -> [Dir]? {
-                if visited.count > 0 && pos == start {
-                    return visited.count < targetVisitCount ? nil : []
-                }
-                guard self.contains(pos), !visited.contains(pos) else { return nil }
-                let visited = visited.union([pos])
-                bestVisited = max(bestVisited, visited.count)
-                for dir in self[pos].dirs() {
-                    if self[pos + dir.delta()].connectionPref(to: dir.opposite()) >= .possible,
-                       let cycle = loop(pos: pos + dir.delta(), visited: visited)
-                    {
-                        return cycle + [dir]
+        consuming func mapWithPos(body: (Vec2, Cell) -> Cell) -> Grid {
+            Grid(
+                (0..<height).map { y in
+                    (0..<width).map { x in
+                        body(Vec2(x: x, y: y), grid[y][x])
                     }
                 }
-                return nil
-            }
-            return loop(pos: start, visited: [])?.reversed()
+            )
         }
 
-        consuming func consumeCycle(incoming: Dir, pos: Vec2, cycle: ArraySlice<Dir>) -> Grid {
-            guard let outgoing = cycle.first else { return self }
-            var grid = grid
-            grid[pos.y][pos.x] = Cell(incoming.opposite(), outgoing)
-            return Grid(grid).consumeCycle(incoming: outgoing, pos: pos + outgoing.delta(), cycle: cycle.dropFirst())
-        }
-
-        func findStart() -> Vec2 {
-            for y in 0..<height {
-                for x in 0..<width {
-                    if grid[y][x] != .obstruction {
-                        return Vec2(x: x, y: y)
-                    }
+        func noodles() -> [[Vec2]] {
+            func trace(_ pos: Vec2, from: Int8?, acc: [Vec2]) -> [Vec2] {
+                let cell = self[pos]
+                let acc = acc + [pos]
+                let to: Int8
+                if let from = from {
+                    if cell.isLoneDir() { return acc }
+                    to = cell.subtracting(Cell(rawValue: from)).rawValue
+                } else {
+                    precondition(cell.isLoneDir())
+                    to = cell.rawValue
                 }
+                return trace(pos + delta(dir: to), from: opposite(dir: to), acc: acc)
             }
-            fatalError("Oops, all obstruction")
+
+            func loop(ends: [Vec2], acc: [[Vec2]]) -> [[Vec2]] {
+                guard let start = ends.first else { return acc }
+                let noodle = trace(start, from: nil, acc: [])
+                let ends = ends.filter { $0 != noodle.first && $0 != noodle.last }
+                return loop(ends: ends, acc: acc + [noodle])
+            }
+            return loop(ends: indices().filter { self[$0].isLoneDir() }, acc: [])
         }
 
-        final class Noodle: Hashable {
-            let positions: [Vec2]
-            init(pos: Vec2) {
-                self.positions = [pos]
-            }
-            init(left: Noodle, right: Noodle) {
-                precondition(left.positions.last == right.positions.first)
-                self.positions = left.positions + right.positions.dropFirst()
-            }
-
-            func hash(into hasher: inout Hasher) {
-                ObjectIdentifier(self).hash(into: &hasher)
-            }
-
-            static func == (lhs: Day09.Grid.Noodle, rhs: Day09.Grid.Noodle) -> Bool { lhs === rhs }
-
-        }
-
-        func trace() -> NoodleGraph {
-            var rawNoodles: [Noodle] =
-                (0..<height).flatMap { y in
-                    (0..<width).compactMap { x in
-                        grid[y][x] == .obstruction ? nil : Noodle(pos: Vec2(x: x, y: y))
+        func weldNoodles1() -> Grid {
+            func loop(noodles: [[Vec2]], grid: Grid, i: Int) -> Grid {
+                guard i < noodles.count else { return grid }
+                for (iNoodle) in [noodles[i], noodles[i].reversed()] {
+                    let (start, end) = (iNoodle.first!, iNoodle.last!)
+                    let joinableDirections = [n, e, s, w].filter { dir in
+                        // guard grid[end].rawValue != dir else { return false }
+                        let pos = end + delta(dir: dir)
+                        return pos != start && grid[pos].isConnectable(from: nil)
                     }
-                }
-            var inNoodles: [Vec2: Noodle] = [:]
-            var outNoodles: [Vec2: Noodle] = [:]
-            for noodle in rawNoodles {
-                inNoodles[noodle.positions.first!] = noodle
-                outNoodles[noodle.positions.last!] = noodle
-            }
-
-            for y in 0..<height {
-                for x in 0..<width {
-                    let pos = Vec2(x: x, y: y)
-                    switch self[pos] {
-                    case .unknown, .obstruction: ()
-                    default:
-                        if let noodle = inNoodles[pos] {
-                            for dir in
+                    guard joinableDirections.count == 1 else {
+                        continue
+                    }
+                    let dir = joinableDirections[0]
+                    let pos = end + delta(dir: dir)
+                    let grid = grid.mapWithPos { mapPos, content in
+                        if mapPos == end {
+                            content.union(Cell(rawValue: dir))
+                        } else if mapPos == pos {
+                            content.union(Cell(rawValue: opposite(dir: dir)))
+                        } else {
+                            content
                         }
                     }
+                    let jNoodles = noodles.enumerated().compactMap {
+                        if $0.element.first == pos {
+                            return $0
+                        } else if $0.element.last == pos {
+                            return ($0.offset, $0.element.reversed())
+                        }
+                        return nil
+                    }
+                    guard let (j, jNoodle) = jNoodles.first else {
+                        return loop(noodles: noodles, grid: grid, i: i + 1)
+                    }
+                    precondition(i != j)
+                    let noodles = noodles.enumerated().compactMap { (k, kNoodle) in
+                        if i == k {
+                            return iNoodle + jNoodle
+                        } else if j == k {
+                            return nil
+                        } else {
+                            return kNoodle
+                        }
+                    }
+                    return loop(noodles: noodles, grid: grid, i: i)
                 }
+                return loop(noodles: noodles, grid: grid, i: i + 1)
             }
-
-            print(fwdNoodles)
-            fatalError()
+            return loop(noodles: noodles(), grid: self, i: 0)
         }
-    }
 
-    struct NoodleGraph {
-        let vertices: [Vec2]
-        let edges: (start: Vec2, end: Vec2, path: [Vec2])
-        let fwdEdges: [Int: (vertIndex: Int, edgeIndex: Int)]
-        let revEdges: [Int: (vertIndex: Int, edgeIndex: Int)]
+        func multiWeld() -> Grid {
+            let newGrid = weldNoodles1()
+            if self == newGrid { return self }
+            return newGrid.multiInfer().multiWeld()
+        }
     }
 
     func parse(_ lines: [String]) -> Grid {
-        Grid(lines.map { $0.map { Cell.init(rawValue: $0)! } })
+        Grid(lines.map { $0.map { Cell.parse($0) } })
     }
 
     func part0(lines: [String], extra: Void) throws -> Int {
-        return parse(lines).multiInfer().cost()
+        let grid = parse(lines)
+        let inferred = grid.multiInfer()
+        return inferred.cost()
     }
 
     func part1(lines: [String], extra: Void) throws -> Int {
-        let grid = parse(lines).multiInfer()
-
-        print(grid)
-        grid.trace()
-
-        let start = grid.findStart()
-        guard let cycle = grid.findHamiltonCycle(start: start) else { return 0 }
-        let filledGrid = grid.consumeCycle(incoming: cycle.last!, pos: start, cycle: cycle[...])
-        print(filledGrid)
-        return filledGrid.cost()
+        let grid = parse(lines)
+        let inferred = grid.multiInfer()
+        let welded = inferred.multiWeld()
+        return welded.cost()
     }
 
     func main() -> [Bool] {
         [
             check("day-09/input/ex0.txt", 290521, 662985),
-            // check("day-09/input/ex1.txt", 1853455, 2663193),
-            // check("day-09/input/real0.txt", 8008943636, -1),
+            check("day-09/input/ex1.txt", 1853455, 2663193),
+            check("day-09/input/real0.txt", 8008943636, 8781517763),
         ]
     }
 }
