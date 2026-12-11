@@ -4,24 +4,24 @@ private let robot = "@".utf8.first!
 private let shelter = "S".utf8.first!
 
 struct Queue<T>: ExpressibleByArrayLiteral {
-    var rev: [T]
-    var fwd: [T]
+    var head: ArraySlice<T>
+    var tail: [T]
 
     init(arrayLiteral elements: T...) {
-        self.rev = []
-        self.fwd = elements
+        self.head = elements[...]
+        self.tail = []
     }
 
     mutating func popFirst() -> T? {
-        if rev.count == 0 {
-            rev = fwd.reversed()
-            fwd = []
+        if head.count == 0 {
+            head = tail[...]
+            tail = []
         }
-        return rev.popLast()
+        return head.popFirst()
     }
 
     mutating func push(_ element: T) {
-        fwd.append(element)
+        tail.append(element)
     }
 }
 
@@ -70,9 +70,10 @@ struct Day10: Day {
         }
 
         func bfs(start: Vec2) -> (shelter: Vec2, distance: Int) {
-            var seen: Set<Vec2> = [start]
-            var queue: Queue = [(start, 0)]
-            while let (pos, dist) = queue.popFirst() {
+            func loop(seen: Set<Vec2>, queue: Queue<(Vec2, Int)>) -> (shelter: Vec2, distance: Int) {
+                var queue = queue
+                var seen = seen
+                guard let (pos, dist) = queue.popFirst() else { fatalError("not found") }
                 for dir in Dir.allCases {
                     let next = pos + dir.delta()
                     switch self[next] {
@@ -84,12 +85,34 @@ struct Day10: Day {
                     default: continue
                     }
                 }
+                return loop(seen: seen, queue: queue)
             }
-            fatalError("not found")
+            return loop(seen: [start], queue: [(start, 0)])
         }
 
 
         func bfss(starts: PosVec, shelters: PosVec) -> Int {
+            func loop(seen: inout Set<PosVec>, queue: inout Queue<(PosVec, Int)>) -> Int {
+                guard let (posVec, dist) = queue.popFirst() else { fatalError("not found") }
+                for dir in Dir.allCases {
+                    let nexts = posVec.map(width: width) { pos in
+                        let next = pos + dir.delta()
+                        return self[next] == crystal ? pos : next
+                    }
+                    if nexts == shelters { return dist + 1 }
+                    if !seen.contains(nexts) {
+                        queue.push((nexts, dist + 1))
+                        seen.insert(nexts)
+                    }
+                }
+                return loop(seen: &seen, queue: &queue)
+            }
+            var seen: Set<PosVec> = [starts]
+            var queue: Queue<(PosVec, Int)> = [(starts, 0)]
+            return loop(seen: &seen, queue: &queue)
+        }
+
+        func obfss(starts: PosVec, shelters: PosVec) -> Int {
             var seen: Set<PosVec> = [starts]
             var queue: Queue = [(starts, 0)]
             while let (poss, dist) = queue.popFirst() {
@@ -107,6 +130,7 @@ struct Day10: Day {
             }
             fatalError("not found")
         }
+
     }
 
     struct PosVec: Hashable {
