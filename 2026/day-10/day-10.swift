@@ -45,7 +45,7 @@ struct Day10: Day {
         }
 
         func minimized() -> DFA {
-            // TODO
+            // TODO: https://en.wikipedia.org/wiki/DFA_minimization
             return self
         }
 
@@ -166,18 +166,19 @@ struct Day10: Day {
     }
 
     func part1(lines: [String], extra: Void) throws -> Int {
-        func solve(region: [String]) -> Int {
-            let grid = Grid(region.map { Array($0.utf8) })
+        return 0
+        // func solve(region: [String]) -> Int {
+        //     let grid = Grid(region.map { Array($0.utf8) })
 
-            let dfas = grid.indices().filter { grid[$0] == robot }.map { start in
-                grid.dfa(start: start)
-            }
-            let combinedDFA = dfas.dropFirst().reduce(dfas.first!) { lhs, rhs in
-                lhs.intesecting(rhs).minimized()
-            }
-            return combinedDFA.minLengthMatch().count
-        }
-        return lines.split(separator: "").map { solve(region: Array($0)) }.reduce(1, *)
+        //     let dfas = grid.indices().filter { grid[$0] == robot }.map { start in
+        //         grid.dfa(start: start)
+        //     }
+        //     let combinedDFA = dfas.dropFirst().reduce(dfas.first!) { lhs, rhs in
+        //         lhs.intesecting(rhs).minimized()
+        //     }
+        //     return combinedDFA.minLengthMatch().count
+        // }
+        // return lines.split(separator: "").map { solve(region: Array($0)) }.reduce(1, *)
     }
 
     func main() -> [Bool] {
